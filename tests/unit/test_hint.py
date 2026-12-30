@@ -1,6 +1,6 @@
 import re
 
-from actl_login_proxy.provider import NO_AGENT, browser_kind, hint
+from orberad_login_proxy.provider import NO_AGENT, browser_kind, hint
 
 FIREFOX = "Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Firefox/120.0"
 CHROME = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36"

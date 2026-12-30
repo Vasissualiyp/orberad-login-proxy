@@ -1,7 +1,7 @@
 import pytest
-from agentctl_core.kernel.config import Config
+from orberad.kernel.config import Config
 
-from actl_login_proxy import config
+from orberad_login_proxy import config
 
 ROWS = {
     "authelia": ("remote-user", "remote-email", "Authelia"),
@@ -40,7 +40,7 @@ def test_explicit_keys_win_over_preset() -> None:
         "Remote-User",
         "x-forwarded-user",
         "tailscale-user-login",
-        "x-actl-proxy-secret",
+        "x-orberad-proxy-secret",
         "x-real-ip",
         "forwarded",
         "my-user",

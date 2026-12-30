@@ -1,6 +1,6 @@
-# actl-login-proxy
+# orberad-login-proxy
 
-Sign in to the web page of [agentctl-core](https://github.com/Vasissualiyp/agentctl-core) as the user that your reverse proxy names. If
+Sign in to the web page of [Orberad](https://github.com/Vasissualiyp/orberad) as the user that your reverse proxy names. If
 Authelia, Authentik, Caddy or oauth2-proxy already signs you in, you do not sign in a second time.
 
 <img src="docs/screenshots/sign-in.png" width="660" alt="The login page with the button Continue with Authelia and, below it, pairing with a code from the host">
@@ -13,27 +13,27 @@ Authelia, Authentik, Caddy or oauth2-proxy already signs you in, you do not sign
 - Signs in by itself when you open the login page; the button **Continue with Authelia** (or your
   proxy's name) is there after you signed out.
 - Asks you once to confirm each new kind of browser.
-- Leaves pairing with `actl web pair` and the other sign-in methods alone, whatever happens to the
+- Leaves pairing with `orberad web pair` and the other sign-in methods alone, whatever happens to the
   proxy.
 
 ## What you need
 
-- [agentctl-core](https://github.com/Vasissualiyp/agentctl-core) with plugin interface 1.13 or newer (below 2).
+- [Orberad](https://github.com/Vasissualiyp/orberad) with plugin interface 1.13 or newer (below 2).
 - A reverse proxy that signs people in and speaks HTTPS to browsers.
 - `web.public_url` set to the address you open the server at.
 - A listener with `trust = "proxy"`: a unix socket in a directory only you can write, or TCP with
   `proxy_peers` and a `proxy_secret_file`
-  ([behind a reverse proxy](https://github.com/Vasissualiyp/agentctl-core/blob/main/docs/deploy/reverse-proxy.md)).
+  ([behind a reverse proxy](https://github.com/Vasissualiyp/orberad/blob/main/docs/deploy/reverse-proxy.md)).
 
 No other plugin is needed.
 
 ## Install
 
-1. [Install agentctl-core](https://github.com/Vasissualiyp/agentctl-core#install).
+1. [Install Orberad](https://github.com/Vasissualiyp/orberad#install).
 2. Add the plugin:
 
    ```sh
-   actl plugin add https://github.com/Vasissualiyp/actl-login-proxy
+   orberad plugin add https://github.com/Vasissualiyp/orberad-login-proxy
    ```
 
 3. Add to `config.toml` (this is for Caddy with `basic_auth`; other proxies are under
@@ -44,7 +44,7 @@ No other plugin is needed.
    public_url = "https://agents.example.com"
 
    [[web.listen]]
-   address = "unix:/home/alice/.local/state/agentctl-core/run/proxy.sock"
+   address = "unix:/home/alice/.local/state/orberad/run/proxy.sock"
    trust = "proxy"
    identity_headers = ["remote-user"]
 
@@ -53,19 +53,19 @@ No other plugin is needed.
    ```
 
 4. Set up your proxy (see [Recipes](#recipes)), list your own user at it, and restart the server
-   (`actl web restart`):
+   (`orberad web restart`):
 
    ```sh
-   actl web login add identity login-proxy alice
+   orberad web login add identity login-proxy alice
    ```
 
-5. Check it: `actl login-proxy check`. Every line should say `ok`, or `warn` for something you
+5. Check it: `orberad login-proxy check`. Every line should say `ok`, or `warn` for something you
    accept:
 
    ```
    ok    config      the user is named by remote-user
-   ok    listener    unix:/home/alice/.local/state/agentctl-core/run/proxy.sock
-   ok    headers     passed on by unix:/home/alice/.local/state/agentctl-core/run/proxy.sock
+   ok    listener    unix:/home/alice/.local/state/orberad/run/proxy.sock
+   ok    headers     passed on by unix:/home/alice/.local/state/orberad/run/proxy.sock
    ok    public_url  set
    warn  socket      every process of yours, agents included, can claim any user on this socket
    ok    machines    you confirm each new kind of browser once
@@ -74,46 +74,46 @@ No other plugin is needed.
 
 ### From a checkout
 
-Name the folder in the config file in place of `actl plugin add`, then restart the server:
+Name the folder in the config file in place of `orberad plugin add`, then restart the server:
 
 ```toml
 [plugins]
-paths = ["~/src/actl-login-proxy"]
+paths = ["~/src/orberad-login-proxy"]
 ```
 
 ### Update, switch off, remove
 
 ```sh
-actl plugin update login-proxy      # for a plugin added from git
-actl plugin disable login-proxy     # `actl plugin enable login-proxy` turns it on again
-actl plugin remove login-proxy      # keeps your settings; --purge deletes its stored data too
-actl web restart                    # after any of these
+orberad plugin update login-proxy      # for a plugin added from git
+orberad plugin disable login-proxy     # `orberad plugin enable login-proxy` turns it on again
+orberad plugin remove login-proxy      # keeps your settings; --purge deletes its stored data too
+orberad web restart                    # after any of these
 ```
 
 A checkout named in `[plugins] paths` is updated with `git pull` and removed by taking it out of the
-file. More: [plugins in agentctl-core](https://github.com/Vasissualiyp/agentctl-core/blob/main/docs/plugins.md).
+file. More: [plugins in Orberad](https://github.com/Vasissualiyp/orberad/blob/main/docs/plugins.md).
 
 ## Use it: the first sign-in
 
 The login page offers this method only once at least one of its users is listed. So list yourself
 first; opening the page before that shows only pairing.
 
-1. After steps 3 and 4 of Install, `actl login-proxy check` says whether somebody is listed. While
+1. After steps 3 and 4 of Install, `orberad login-proxy check` says whether somebody is listed. While
    nobody is, it prints the command:
-   `actl web login add identity login-proxy YOUR-USER-AT-THE-PROXY`
+   `orberad web login add identity login-proxy YOUR-USER-AT-THE-PROXY`
 2. Run it with your user name at the proxy (the value of the preset's user header), **for your own
    user only**.
 3. Open the site through the proxy. The page says the machine is new. Confirm it once with a code
-   from `actl web pair`, a passkey, or a password with its authenticator code. After that it signs
+   from `orberad web pair`, a passkey, or a password with its authenticator code. After that it signs
    in by itself. Each new kind of browser is confirmed once.
 
 **If you do not know your name there** (Authentik's uid, for example), run
-`actl web login try login-proxy`. It shows the button for 10 minutes and lets nobody in. Open the
-site through the proxy, press the button (you are refused), run `actl login-proxy seen`, run the
+`orberad web login try login-proxy`. It shows the button for 10 minutes and lets nobody in. Open the
+site through the proxy, press the button (you are refused), run `orberad login-proxy seen`, run the
 command it prints for you, and reload.
 
 **A server reachable from the internet needs a sign-in method before it starts**, and showing the
-button is none. With no other method yet, run `actl web login add password --totp` first (you can
+button is none. With no other method yet, run `orberad web login add password --totp` first (you can
 remove it later), or list your user directly.
 
 `[login.login-proxy] confirm_new_machines = false` turns the confirmation off: then any browser of
@@ -146,7 +146,7 @@ written in lower case and must be one that the server passes to sign-in methods 
 Cloudflare's unsigned `cf-*` (use the login-cloudflare plugin for those). An unknown
 key or a bad value turns the method off; the server still starts.
 
-The header must also be in `identity_headers` of the proxy listener. `actl login-proxy check` says
+The header must also be in `identity_headers` of the proxy listener. `orberad login-proxy check` says
 when it is not, and prints the line to add.
 
 | Preset | User (the identity) | Readable name | Checked against, 2026-12-26 |
@@ -157,7 +157,7 @@ when it is not, and prints the line to add.
 | `oauth2-proxy` | `x-user` | `x-email` | [nginx](https://oauth2-proxy.github.io/oauth2-proxy/configuration/integrations/nginx) |
 
 Authentik describes its uid as a hashed identifier and does not promise that it never changes. If
-it does, sign in, run `actl login-proxy seen` and list the new one. What oauth2-proxy puts in the
+it does, sign in, run `orberad login-proxy seen` and list the new one. What oauth2-proxy puts in the
 user value is up to it; `seen` shows it.
 
 ## Recipes
@@ -171,7 +171,7 @@ Keep the `request_header -...` lines of the Caddy recipes too. The Caddy that th
 
 The socket in these recipes can be reached by you alone, which is enough when the proxy runs as you. A proxy
 that runs as another user needs a directory it can enter and a `group` on the listener; see
-"Behind a reverse proxy" in the documentation of agentctl-core.
+"Behind a reverse proxy" in the documentation of orberad.
 
 The tests run these recipes with a real Caddy and nginx on one machine, on plain HTTP and
 loopback, with a stand-in for Authelia, Authentik and oauth2-proxy. They have not been run against
@@ -187,7 +187,7 @@ Make the hash with `caddy hash-password`. Keep the `route` block: it keeps the l
 public_url = "https://agents.example.com"
 
 [[web.listen]]
-address = "unix:/home/alice/.local/state/agentctl-core/run/proxy.sock"
+address = "unix:/home/alice/.local/state/orberad/run/proxy.sock"
 trust = "proxy"
 identity_headers = ["remote-user"]
 
@@ -202,7 +202,7 @@ agents.example.com {
 		basic_auth {
 			alice HASH_FROM_caddy_hash-password
 		}
-		reverse_proxy unix//home/alice/.local/state/agentctl-core/run/proxy.sock {
+		reverse_proxy unix//home/alice/.local/state/orberad/run/proxy.sock {
 			header_up Remote-User {http.auth.user.id}
 		}
 	}
@@ -221,7 +221,7 @@ Keep the `route` block here too.
 public_url = "https://agents.example.com"
 
 [[web.listen]]
-address = "unix:/home/alice/.local/state/agentctl-core/run/proxy.sock"
+address = "unix:/home/alice/.local/state/orberad/run/proxy.sock"
 trust = "proxy"
 identity_headers = ["remote-user", "remote-email"]
 
@@ -238,7 +238,7 @@ agents.example.com {
 			uri /api/authz/forward-auth
 			copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
 		}
-		reverse_proxy unix//home/alice/.local/state/agentctl-core/run/proxy.sock
+		reverse_proxy unix//home/alice/.local/state/orberad/run/proxy.sock
 	}
 }
 ```
@@ -253,7 +253,7 @@ agents.example.com {
 public_url = "https://agents.example.com"
 
 [[web.listen]]
-address = "unix:/home/alice/.local/state/agentctl-core/run/proxy.sock"
+address = "unix:/home/alice/.local/state/orberad/run/proxy.sock"
 trust = "proxy"
 identity_headers = ["x-authentik-uid", "x-authentik-username"]
 
@@ -271,7 +271,7 @@ agents.example.com {
 			uri /outpost.goauthentik.io/auth/caddy
 			copy_headers X-Authentik-Username X-Authentik-Uid
 		}
-		reverse_proxy unix//home/alice/.local/state/agentctl-core/run/proxy.sock
+		reverse_proxy unix//home/alice/.local/state/orberad/run/proxy.sock
 	}
 }
 ```
@@ -288,7 +288,7 @@ Run oauth2-proxy with `--set-xauthrequest`. `proxy_set_header` replaces whatever
 public_url = "https://agents.example.com"
 
 [[web.listen]]
-address = "unix:/home/alice/.local/state/agentctl-core/run/proxy.sock"
+address = "unix:/home/alice/.local/state/orberad/run/proxy.sock"
 trust = "proxy"
 identity_headers = ["x-user", "x-email"]
 
@@ -318,7 +318,7 @@ server {
         auth_request_set $email $upstream_http_x_auth_request_email;
         error_page 401 = /oauth2/sign_in;
 
-        proxy_pass http://unix:/home/alice/.local/state/agentctl-core/run/proxy.sock;
+        proxy_pass http://unix:/home/alice/.local/state/orberad/run/proxy.sock;
         proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-User $user;
@@ -341,7 +341,7 @@ server {
 public_url = "https://agents.example.com"
 
 [[web.listen]]
-address = "unix:/home/alice/.local/state/agentctl-core/run/proxy.sock"
+address = "unix:/home/alice/.local/state/orberad/run/proxy.sock"
 trust = "proxy"
 identity_headers = ["remote-user", "remote-email"]
 
@@ -373,7 +373,7 @@ server {
         auth_request_set $signin $upstream_http_location;
         error_page 401 =302 $signin;
 
-        proxy_pass http://unix:/home/alice/.local/state/agentctl-core/run/proxy.sock;
+        proxy_pass http://unix:/home/alice/.local/state/orberad/run/proxy.sock;
         proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header Remote-User $user;
@@ -400,7 +400,7 @@ server {
   yours says so". Over TCP, the secret and the peer list prove the proxy.
 - List the user header in `identity_headers` only on the listener of a proxy that removes the
   client's own copy. A tunnel that passes client headers through (such as `cloudflared` for the
-  [login-cloudflare](https://github.com/Vasissualiyp/actl-login-cloudflare) plugin) needs a listener of its own without these
+  [login-cloudflare](https://github.com/Vasissualiyp/orberad-login-cloudflare) plugin) needs a listener of its own without these
   names.
 
 More: [what a "kind of browser" is, what confirming and revoking protect, and a server reachable
@@ -418,19 +418,19 @@ from the internet](docs/security.md).
 ## Development
 
 ```
-git clone <this repository> actl-login-proxy && cd actl-login-proxy
-python -m pip install -e "/path/to/agentctl-core[dev]"   # the base with its test tools
+git clone <this repository> orberad-login-proxy && cd orberad-login-proxy
+python -m pip install -e "/path/to/orberad[dev]"   # the base with its test tools
 python -m playwright install chromium         # once, for the browser tests
 python -m pytest                              # unit, contract, server and browser tests
 nix shell nixpkgs#caddy nixpkgs#nginx -c python -m pytest tests/e2e/test_recipes.py
 ruff format --check . && ruff check .
-actl plugin check .
+orberad plugin check .
 ```
 
 Neither `PYTHONPATH` nor installing the plugin is needed: pytest puts `src/` on the path, and the
 servers that the tests start load the plugin through `[plugins] paths`. The tests beside
-login-oidc need its source: a clone beside this one, as `actl-login-oidc`, or its path in
-`ACTL_LOGIN_OIDC_TREE`; without it they are skipped and say so. The recipe tests skip without
+login-oidc need its source: a clone beside this one, as `orberad-login-oidc`, or its path in
+`ORBERAD_LOGIN_OIDC_TREE`; without it they are skipped and say so. The recipe tests skip without
 `caddy` and `nginx` on `PATH`. `tests/fakeproxy.py` and `tests/fakeauth.py` also run as programs for trying it by hand.
 
 ## Licence

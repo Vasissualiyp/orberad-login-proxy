@@ -1,11 +1,11 @@
 import pytest
-from agentctl_core.auth.types import LoginContext
-from agentctl_core.kernel.store import JsonStore
-from agentctl_core.testing.login_contract import LoginProviderContract
+from orberad.auth.types import LoginContext
+from orberad.kernel.store import JsonStore
+from orberad.testing.login_contract import LoginProviderContract
 
-from actl_login_proxy import config
-from actl_login_proxy.provider import ProxyProvider
-from actl_login_proxy.seen import Seen
+from orberad_login_proxy import config
+from orberad_login_proxy.provider import ProxyProvider
+from orberad_login_proxy.seen import Seen
 
 
 def make(tmp_path) -> ProxyProvider:

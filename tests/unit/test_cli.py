@@ -5,15 +5,15 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from agentctl_core.auth.identities import Identities
-from agentctl_core.kernel.clock import SystemClock
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.store import JsonStore
+from orberad.auth.identities import Identities
+from orberad.kernel.clock import SystemClock
+from orberad.kernel.config import Config
+from orberad.kernel.paths import Paths
+from orberad.kernel.store import JsonStore
 
-from actl_login_proxy.cli import COMMAND, HELPER
-from actl_login_proxy.provider import SUBJECT_RE
-from actl_login_proxy.seen import Seen
+from orberad_login_proxy.cli import COMMAND, HELPER
+from orberad_login_proxy.provider import SUBJECT_RE
+from orberad_login_proxy.seen import Seen
 
 UNIX = {"address": "unix:/run/x/proxy.sock", "trust": "proxy"}
 TCP = {
@@ -73,7 +73,7 @@ def test_check_no_proxy_listener() -> None:
 def test_check_broken_listener() -> None:
     status, found = checks(settings({"address": "nowhere"}))
     assert status == 1
-    assert "actl doctor --exposure" in found["listener"]["detail"]
+    assert "orberad doctor --exposure" in found["listener"]["detail"]
 
 
 def test_check_missing_identity_header_prints_exact_line() -> None:
@@ -148,8 +148,8 @@ def test_check_json_shape() -> None:
 def test_check_leads_a_new_owner_through() -> None:
     identities = Identities(Paths.from_env())
     text = run(settings(), "check")[1]
-    assert "      actl web login add identity login-proxy YOUR-USER-AT-THE-PROXY\n" in text
-    assert "      actl web login try login-proxy\n      actl login-proxy seen\n" in text
+    assert "      orberad web login add identity login-proxy YOUR-USER-AT-THE-PROXY\n" in text
+    assert "      orberad web login try login-proxy\n      orberad login-proxy seen\n" in text
     identities.add("login-proxy", "alice", by="cli")
     assert checks(settings())[1]["identity"]["status"] == "ok"
 
@@ -160,9 +160,9 @@ def test_check_wants_an_old_helper_entry_gone(others) -> None:
     for subject in (HELPER, *others):
         Identities(Paths.from_env()).add("login-proxy", subject, by="cli")
     found = checks(settings())[1]["identity"]
-    remove = "actl web login remove identity login-proxy 'first sign-in'"
+    remove = "orberad web login remove identity login-proxy 'first sign-in'"
     # the helper alone may be all that lets the server start, so it goes last
-    fix = remove if others else f"actl login-proxy seen\n{remove}"
+    fix = remove if others else f"orberad login-proxy seen\n{remove}"
     assert (found["status"], found["fix"]) == ("warn", fix)
 
 
@@ -175,7 +175,7 @@ def test_seen_text_and_json() -> None:
     assert status == 0
     assert lines[0].startswith("Signed in at Authelia lately, newest first.")
     assert lines[1].endswith("  alice@example.com  from 192.0.2.7")
-    command = "actl web login add identity login-proxy alice --label alice@example.com"
+    command = "orberad web login add identity login-proxy alice --label alice@example.com"
     assert lines[2] == f"  {command}"
     rows = json.loads(run(settings(), "seen", "--json")[1])["seen"]
     assert rows[0]["command"] == command

@@ -8,8 +8,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import Any
 
-from agentctl_core.auth import clean_name
-from agentctl_core.auth.exposure import ExposureError, claims_identity, parse_listen
+from orberad.auth import clean_name
+from orberad.auth.exposure import ExposureError, claims_identity, parse_listen
 
 PRESETS: dict[str, tuple[str, str, str]] = {  # preset -> (user_header, label_header, label)
     "authelia": ("remote-user", "remote-email", "Authelia"),
@@ -21,7 +21,7 @@ DEFAULT_LABEL = "Proxy sign-in"
 LABEL_MAX = 40
 HEADER_RE = re.compile(r"[a-z][a-z0-9-]{0,63}")
 # the server deletes or keeps these for itself
-_USED = ("forwarded", "x-real-ip", "x-actl-proxy-secret", "tailscale-funnel-request")
+_USED = ("forwarded", "x-real-ip", "x-orberad-proxy-secret", "tailscale-funnel-request")
 _HEADER = {"type": "string", "pattern": "^$|^[a-z][a-z0-9-]{0,63}$", "default": ""}
 SCHEMA: dict[str, Any] = {
     "type": "object",

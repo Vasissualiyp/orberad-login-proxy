@@ -1,9 +1,9 @@
 import shlex
 
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.store import JsonStore
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.store import JsonStore
 
-from actl_login_proxy.seen import Seen, add_command
+from orberad_login_proxy.seen import Seen, add_command
 
 
 def make(tmp_path) -> tuple[Seen, FakeClock, JsonStore]:
@@ -54,7 +54,7 @@ def test_add_command_is_shell_quoted() -> None:
     subject, label = "a'b;$(x)", "Alice 'the' $first"
     words = shlex.split(add_command("login-proxy", {"subject": subject, "label": label}))
     assert words == [
-        "actl",
+        "orberad",
         "web",
         "login",
         "add",

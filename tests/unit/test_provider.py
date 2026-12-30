@@ -2,13 +2,13 @@ import logging
 from typing import Any
 
 import pytest
-from agentctl_core.auth.types import LoginContext
-from agentctl_core.kernel.errors import Denied
-from agentctl_core.kernel.store import JsonStore
+from orberad.auth.types import LoginContext
+from orberad.kernel.errors import Denied
+from orberad.kernel.store import JsonStore
 
-from actl_login_proxy import config
-from actl_login_proxy.provider import CODES, ProxyProvider, hint
-from actl_login_proxy.seen import Seen
+from orberad_login_proxy import config
+from orberad_login_proxy.provider import CODES, ProxyProvider, hint
+from orberad_login_proxy.seen import Seen
 
 AGENT = "Mozilla/5.0 Firefox/120.0"
 AUTHELIA = config.parse({"preset": "authelia"})
@@ -125,7 +125,7 @@ def test_unavailable_when_settings_broken(seen: Seen, settings: config.Settings)
     assert refusal(provider, context()) == "unavailable"
     reason = provider.available(context()).reason
     off = "Not set up on this server."
-    invalid = "The settings are not valid; run actl login-proxy check on the host."
+    invalid = "The settings are not valid; run orberad login-proxy check on the host."
     assert reason == (off if settings.state == "off" else invalid)
     assert provider.label == "Proxy sign-in"
 

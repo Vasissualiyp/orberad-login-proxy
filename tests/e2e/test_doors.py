@@ -14,9 +14,9 @@ import time
 from pathlib import Path
 
 import pytest
-from agentctl_core.auth import totp
-from agentctl_core.auth.identities import Identities
-from agentctl_core.testing.web import PERSON, free_port
+from orberad.auth import totp
+from orberad.auth.identities import Identities
+from orberad.testing.web import PERSON, free_port
 from tests.conftest import OIDC
 from tests.support.real import (
     AUTHELIA,
@@ -48,7 +48,7 @@ def raising_tree(base: Path) -> Path:
     shutil.copytree(ROOT / "src", tree / "src", ignore=shutil.ignore_patterns("__pycache__"))
     for name in ("plugin.toml", "LICENSE"):
         shutil.copy(ROOT / name, tree / name)
-    init = tree / "src" / "actl_login_proxy" / "__init__.py"
+    init = tree / "src" / "orberad_login_proxy" / "__init__.py"
     text = init.read_text().replace("contributor = Plugin()", "")
     init.write_text(
         text + "class Raising(Plugin):\n"
@@ -100,12 +100,12 @@ def test_fail_closed_and_the_local_way_stays(tmp_path, short_dir, state):
         assert site.browser().get("/login").status == 200
         assert site.browser().get("/login/state").status == 200
         assert pair_in(site).get("/api/session").status == 200
-        code = json.loads(site.actl("web", "pair", "--json").stdout)["code"]
+        code = json.loads(site.orberad("web", "pair", "--json").stdout)["code"]
         assert site.request("POST", "/login/pair", {"code": code}).status == 200
-        listed = site.actl("web", "login", "list", "--json").stdout
+        listed = site.orberad("web", "login", "list", "--json").stdout
         assert "alice" in listed
-        site.actl("web", "login", "remove", "identity", "login-proxy", "alice")
-        assert "alice" not in site.actl("web", "login", "list", "--json").stdout
+        site.orberad("web", "login", "remove", "identity", "login-proxy", "alice")
+        assert "alice" not in site.orberad("web", "login", "list", "--json").stdout
 
 
 def test_requests_left_hanging_hold_up_nothing_else(site):
@@ -118,7 +118,7 @@ def test_requests_left_hanging_hold_up_nothing_else(site):
             sock.connect(site.socket)
             sock.sendall(f"POST {VERIFY} HTTP/1.1\r\nContent-Length: 9\r\n".encode())
             held.append(sock)
-        code = json.loads(site.actl("web", "pair", "--json").stdout)["code"]
+        code = json.loads(site.orberad("web", "pair", "--json").stdout)["code"]
         for check in (
             lambda: site.browser().get("/login"),
             lambda: site.browser().get("/login/state"),
@@ -154,7 +154,7 @@ def tcp_listener(site: Site, tmp_path: Path, *, peer="127.0.0.1", mode=0o600) ->
     )
 
 
-RIGHT = {"X-Actl-Proxy-Secret": SECRET}
+RIGHT = {"X-Orberad-Proxy-Secret": SECRET}
 
 
 @pytest.mark.parametrize("confirm", [False, True])
@@ -169,9 +169,9 @@ def test_the_header_counts_only_from_the_proven_proxy(site, tmp_path, confirm):
         assert device_of(site, proven)["subject"] == "alice"
     for headers in (
         {},
-        {"X-Actl-Proxy-Secret": "wrong"},
-        {"X-Actl-Proxy-Secret": SECRET[:-1]},
-        {"X-Actl-Proxy-Secret": ""},
+        {"X-Orberad-Proxy-Secret": "wrong"},
+        {"X-Orberad-Proxy-Secret": SECRET[:-1]},
+        {"X-Orberad-Proxy-Secret": ""},
     ):
         refused(site.sign_in(headers=headers, port=port))
     # the loopback listener without trust, with and without the secret
@@ -191,7 +191,7 @@ def test_a_user_named_twice_or_folded_never_signs_in(site, tmp_path, confirm):
     port, listener = tcp_listener(site, tmp_path)
     site.configure(confirm=confirm, more=listener).list_owner()
     site.start()
-    secret = f"X-Actl-Proxy-Secret: {SECRET}"
+    secret = f"X-Orberad-Proxy-Secret: {SECRET}"
     for over, extra in ((0, []), (port, [secret])):
         for lines in (
             ["Remote-User: alice", "Remote-User: alice"],
@@ -226,7 +226,7 @@ def test_only_the_configured_header_names_the_user(site):
     ):
         answer = site.raw(lines)
         assert answer.startswith((b"HTTP/1.1 400", b"HTTP/1.1 403")), (lines, answer)
-        assert b"set-cookie: actl_" not in answer.lower()
+        assert b"set-cookie: orberad_" not in answer.lower()
     assert site.raw(["REMOTE-USER: alice"]).startswith(b"HTTP/1.1 200")
 
 
@@ -236,8 +236,8 @@ def test_a_proxy_secret_others_can_read_stops_the_server(site, tmp_path, mode):
     _, listener = tcp_listener(site, tmp_path, mode=mode)
     site.configure(confirm=False, more=listener).list_owner()
     assert "proxy_secret_file" in site.refuses_to_start()
-    assert "alice" in site.actl("web", "login", "list", "--json").stdout
-    site.actl("web", "pair", "--json")
+    assert "alice" in site.orberad("web", "login", "list", "--json").stdout
+    site.orberad("web", "pair", "--json")
 
 
 # -- settings are the config files' alone
@@ -294,7 +294,7 @@ def idp(tmp_path):
     if not (OIDC / "tests" / "fakeidp.py").is_file():
         pytest.skip(
             f"needs the source of the login-oidc plugin at {OIDC}: clone it there or set"
-            " ACTL_LOGIN_OIDC_TREE (README, Development)"
+            " ORBERAD_LOGIN_OIDC_TREE (README, Development)"
         )
     import tests.support
 
@@ -335,7 +335,7 @@ def oidc_in(site, headers=None):
 
 
 def set_password(site):
-    """`actl web login add password --totp`, answering as a person would."""
+    """`orberad web login add password --totp`, answering as a person would."""
     command = ["web", "login", "add", "password", "--totp", "--password-stdin"]
     with subprocess.Popen(
         [sys.executable, "-P", "-u", "-c", PERSON, *command],
@@ -423,7 +423,7 @@ def test_removing_one_method_leaves_the_others_signed_in(both, gone):
     assert [r.status for r in replies.values()] == [200, 200, 200]
     who = {"login-proxy": "alice", "login-oidc": subject}
     args = ("password",) if gone == "password" else ("identity", gone, who[gone])
-    both.actl("web", "login", "remove", *args)
+    both.orberad("web", "login", "remove", *args)
     for name, reply in replies.items():
         assert session_of(both, reply) == (401 if name == gone else 200), name
 
@@ -436,7 +436,7 @@ def test_revoking_a_proxy_device_leaves_the_others(both):
     reply, by_oidc = oidc_in(both)
     assert reply.status == 200
     paired = pair_in(both)
-    both.actl("web", "revoke", device_of(both, proxied)["id"])
+    both.orberad("web", "revoke", device_of(both, proxied)["id"])
     assert session_of(both, proxied) == 401
     assert by_oidc.get("/api/session").status == 200
     assert paired.get("/api/session").status == 200

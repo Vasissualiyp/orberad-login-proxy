@@ -12,7 +12,7 @@ What it does:
   confirmation on, the default).
 - Revoking a device blocks that kind of browser for that user from signing in by itself again, not
   your other browsers. Two machines with the same browser and system share a hint: revoking one
-  blocks both, until `actl web login unblock login-proxy <hint>`.
+  blocks both, until `orberad web login unblock login-proxy <hint>`.
 
 What it does **not** do: stop someone who has your account at the proxy. The User-Agent is
 chosen by the browser, and every site you visit can read yours. Whoever signs in at the proxy as
@@ -32,6 +32,6 @@ This method counts as single sign-on, so it is enough on its own once a user is 
 settings are missing or broken, the listed users count for nothing: such a server does not start
 with this method alone, and your last other method cannot be removed. The same holds while no proxy
 listener has the user header in `identity_headers`. Whether the proxy really sends it is not known
-there: run `actl login-proxy check` before every restart after a change, and try the sign-in. If
-the server does not start, correct the settings or run `actl web login add password --totp`, which
-needs no running server; while it runs, `actl web pair` is the way back.
+there: run `orberad login-proxy check` before every restart after a change, and try the sign-in. If
+the server does not start, correct the settings or run `orberad web login add password --totp`, which
+needs no running server; while it runs, `orberad web pair` is the way back.

@@ -13,7 +13,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
-from agentctl_core.testing.web import Reply
+from orberad.testing.web import Reply
 from tests.fakeauth import FakeAuth
 from tests.support.real import HEADERS, Site, cookie_of, device_of
 
@@ -188,7 +188,7 @@ def test_caddy_recipes_delete_what_the_client_sent(section, headers):
 )
 def test_the_readme_shows_the_recipes_that_were_tested(name, section, port):
     values = {
-        "SOCKET": "/home/alice/.local/state/agentctl-core/run/proxy.sock",
+        "SOCKET": "/home/alice/.local/state/orberad/run/proxy.sock",
         "AUTH_PORT": port,
         "HASH": "HASH_FROM_caddy_hash-password",
     }

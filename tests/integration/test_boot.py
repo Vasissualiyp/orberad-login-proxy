@@ -8,18 +8,18 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from agentctl_core import builtin
-from agentctl_core.auth.types import LoginContext
-from agentctl_core.kernel import config as core_config
-from agentctl_core.kernel.boot import Booted, boot
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing import plugins
+from orberad import builtin
+from orberad.auth.types import LoginContext
+from orberad.kernel import config as core_config
+from orberad.kernel.boot import Booted, boot
+from orberad.kernel.paths import Paths
+from orberad.testing import plugins
 from tests.support import netguard
 
-from actl_login_proxy import Plugin
+from orberad_login_proxy import Plugin
 
 ROOT = Path(__file__).resolve().parents[2]
-ENV = {"ACTL_CONTRIB": "actl_login_proxy:contributor"}
+ENV = {"ORBERAD_CONTRIB": "orberad_login_proxy:contributor"}
 PYTHONPATH = os.pathsep.join([str(ROOT / "src"), os.environ.get("PYTHONPATH", "")])
 SECTION = {"plugins": {"login-proxy": {"preset": "authelia"}}}
 
@@ -71,7 +71,7 @@ def test_light_boot() -> None:
 
 
 def test_without_auth_package(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("agentctl_core.auth", "agentctl_core.auth.types"):
+    for name in ("orberad.auth", "orberad.auth.types"):
         monkeypatch.setitem(sys.modules, name, None)
     contributed: list = []
     api = SimpleNamespace(points=SimpleNamespace(contribute=lambda *a: contributed.append(a)))
@@ -82,13 +82,13 @@ def test_without_auth_package(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_register_imports_nothing_heavy() -> None:
     script = """
 import json, sys
-from agentctl_core import builtin
-from agentctl_core.kernel import config
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing import plugins
+from orberad import builtin
+from orberad.kernel import config
+from orberad.kernel.boot import boot
+from orberad.kernel.paths import Paths
+from orberad.testing import plugins
 cfg = config.Config({})
-env = {"ACTL_CONTRIB": sys.argv[1]}
+env = {"ORBERAD_CONTRIB": sys.argv[1]}
 booted = boot(builtin.light_contributors(config=cfg, env=env), paths=Paths.from_env(), config=cfg)
 assert all(e.status == "ok" for e in booted.report), booted.report
 heavy = ("cryptography", "ssl", "urllib.request", "http.client", "subprocess", "socket")
@@ -106,7 +106,7 @@ print(json.dumps([name for name in heavy if name in sys.modules]))
         )
         return set(json.loads(found.stdout))
 
-    assert loaded("actl_login_proxy:contributor") - loaded("") == set()
+    assert loaded("orberad_login_proxy:contributor") - loaded("") == set()
 
 
 def test_settings_come_from_files_only() -> None:
@@ -129,7 +129,7 @@ def test_broken_section_never_fails_boot(section: object) -> None:
     assert entry(booted).status == "ok", entry(booted).reason
     state = provider(booted).available(proxied())
     assert not state.ok
-    assert "actl login-proxy check" in state.reason
+    assert "orberad login-proxy check" in state.reason
 
 
 def test_boot_writes_nothing() -> None:
@@ -151,14 +151,14 @@ def test_manifest() -> None:
     module = manifest["entry"]["python"].partition(":")[0]
     assert (ROOT / "src" / module / "__init__.py").is_file()
     packages = [p.name for p in (ROOT / "src").iterdir() if (p / "__init__.py").is_file()]
-    assert packages == ["actl_login_proxy"]
+    assert packages == ["orberad_login_proxy"]
     listed = subprocess.run(
         ["git", "ls-files", "-s"], cwd=ROOT, capture_output=True, text=True, check=True
     ).stdout.splitlines()
     assert not [line for line in listed if line.startswith(("120000", "160000"))]
     assert not [line for line in listed if line.endswith(".pyc")]
     found = subprocess.run(
-        [sys.executable, "-P", "-m", "agentctl_core", "plugin", "check", str(ROOT)],
+        [sys.executable, "-P", "-m", "orberad", "plugin", "check", str(ROOT)],
         capture_output=True,
         text=True,
         timeout=120,

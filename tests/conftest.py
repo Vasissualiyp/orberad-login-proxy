@@ -13,10 +13,12 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 # For the side-by-side tests: a clone beside this one, or the tree the variable names.
-OIDC = Path(os.environ.get("ACTL_LOGIN_OIDC_TREE") or ROOT.parent / "actl-login-oidc").expanduser()
+OIDC = Path(
+    os.environ.get("ORBERAD_LOGIN_OIDC_TREE") or ROOT.parent / "orberad-login-oidc"
+).expanduser()
 sys.path.insert(0, str(ROOT))  # for tests.support
 
-pytest_plugins = ["agentctl_core.testing.isolation"]
+pytest_plugins = ["orberad.testing.isolation"]
 
 
 @pytest.fixture(autouse=True, scope="session")
@@ -30,6 +32,6 @@ def _record_blocked():
 @pytest.fixture
 def short_dir() -> Iterator[str]:
     """For unix sockets: their paths must stay under 104 bytes."""
-    directory = tempfile.mkdtemp(prefix="actl-px-", dir="/tmp")
+    directory = tempfile.mkdtemp(prefix="orberad-px-", dir="/tmp")
     yield directory
     shutil.rmtree(directory, ignore_errors=True)

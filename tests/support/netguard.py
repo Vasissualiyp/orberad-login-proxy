@@ -1,6 +1,6 @@
 """Core's network guard, for child processes too, with a record of what it refused.
 
-Importing this module installs the guard, so naming CONTRIBUTOR in ACTL_CONTRIB puts it into
+Importing this module installs the guard, so naming CONTRIBUTOR in ORBERAD_CONTRIB puts it into
 a server or command process before any request.
 """
 
@@ -9,7 +9,7 @@ from __future__ import annotations
 import socket
 from typing import Any
 
-from agentctl_core.testing import isolation
+from orberad.testing import isolation
 
 BLOCKED: list[str] = []
 

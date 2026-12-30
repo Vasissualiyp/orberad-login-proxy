@@ -7,9 +7,9 @@ import shlex
 from collections.abc import Mapping
 from typing import Any
 
-from agentctl_core.auth import clean_name
-from agentctl_core.kernel.clock import Clock, SystemClock, iso, parse
-from agentctl_core.kernel.store import JsonStore
+from orberad.auth import clean_name
+from orberad.kernel.clock import Clock, SystemClock, iso, parse
+from orberad.kernel.store import JsonStore
 
 MAX_ROWS = 10
 QUIET_S = 60.0
@@ -25,7 +25,7 @@ class Seen:
         try:
             self._store.update(lambda data: self._with(data, subject, label, client))
         except Exception as error:
-            logging.getLogger("actl.login-proxy").warning(
+            logging.getLogger("orberad.login-proxy").warning(
                 "cannot note who signed in: %s", type(error).__name__
             )
 
@@ -52,7 +52,7 @@ class Seen:
 
 
 def add_command(provider: str, row: Mapping[str, str]) -> str:
-    command = f"actl web login add identity {provider} {shlex.quote(row['subject'])}"
+    command = f"orberad web login add identity {provider} {shlex.quote(row['subject'])}"
     if row.get("label"):
         command += f" --label {shlex.quote(row['label'])}"
     return command

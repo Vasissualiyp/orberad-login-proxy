@@ -7,12 +7,12 @@ import re
 from collections.abc import Callable, Mapping
 from typing import Any
 
-from agentctl_core.auth import clean_name
-from agentctl_core.auth.types import Availability, Identity, LoginContext, Subject
-from agentctl_core.kernel.errors import Denied
+from orberad.auth import clean_name
+from orberad.auth.types import Availability, Identity, LoginContext, Subject
+from orberad.kernel.errors import Denied
 
-from actl_login_proxy import config
-from actl_login_proxy.seen import Seen
+from orberad_login_proxy import config
+from orberad_login_proxy.seen import Seen
 
 # printable ASCII without space or comma: no look-alikes, no list folded into one value
 SUBJECT_RE = re.compile(r"[\x21-\x2b\x2d-\x7e]{1,255}")
@@ -67,7 +67,7 @@ class ProxyProvider:
         if state == "off":
             return Availability(False, "Not set up on this server.")
         if state != "ok":
-            why = "The settings are not valid; run actl login-proxy check on the host."
+            why = "The settings are not valid; run orberad login-proxy check on the host."
             return Availability(False, why)
         if ctx.trust != "proxy":
             return Availability(False, "Only through the trusted proxy.")

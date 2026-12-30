@@ -15,9 +15,9 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing.plugins import home_with
-from agentctl_core.testing.web import (
+from orberad.kernel.paths import Paths
+from orberad.testing.plugins import home_with
+from orberad.testing.web import (
     PERSON,
     SESSION_COOKIE,
     HttpSession,
@@ -47,7 +47,7 @@ class _UnixConnection(http.client.HTTPConnection):
 
 
 class Site:
-    """One installation: its own ACTL_HOME, a loopback port and a socket for the proxy."""
+    """One installation: its own ORBERAD_HOME, a loopback port and a socket for the proxy."""
 
     def __init__(self, base: Path, short_dir: str, *, trees: tuple[Path, ...] = (ROOT,)) -> None:
         self.port, self.pport = free_port(), free_port()  # pport is the proxy's
@@ -55,14 +55,14 @@ class Site:
         self.url = f"http://localhost:{self.port}"  # the loopback listener, no trust
         self.public_url = f"http://localhost:{self.pport}"
         self.home = home_with(list(trees), base / "home")
-        self.paths = Paths.from_env({"ACTL_HOME": str(self.home)})
+        self.paths = Paths.from_env({"ORBERAD_HOME": str(self.home)})
         self.server: ServerProcess | None = None
         others = os.environ.get("PYTHONPATH", "").split(os.pathsep)
         # Only the guard: the plugins come through [plugins] paths, as installed ones.
         path = [str(ROOT), *(p for p in others if p and Path(p).name != "src")]
         self.env = {
-            "ACTL_HOME": str(self.home),
-            "ACTL_CONTRIB": NETGUARD,
+            "ORBERAD_HOME": str(self.home),
+            "ORBERAD_CONTRIB": NETGUARD,
             "PYTHONPATH": os.pathsep.join(path),
         }
 
@@ -125,11 +125,13 @@ class Site:
             check=False,
         )
 
-    def actl(self, *args: str, check: bool = True) -> subprocess.CompletedProcess:
+    def orberad(self, *args: str, check: bool = True) -> subprocess.CompletedProcess:
         """A command as the person at the host runs it."""
         done = self._run(args)
         if check and done.returncode != 0:
-            raise AssertionError(f"actl {args} said {done.returncode}: {done.stderr}{done.stdout}")
+            raise AssertionError(
+                f"orberad {args} said {done.returncode}: {done.stderr}{done.stdout}"
+            )
         return done
 
     def refuses_to_start(self) -> str:
@@ -139,7 +141,7 @@ class Site:
         return done.stderr
 
     def list_owner(self, subject: str = "alice", provider: str = "login-proxy") -> None:
-        self.actl("web", "login", "add", "identity", provider, subject)
+        self.orberad("web", "login", "add", "identity", provider, subject)
 
     def audit(self) -> list[dict]:
         path = self.paths.auth_dir / "audit.jsonl"
@@ -247,8 +249,8 @@ def refused(reply: Reply) -> None:
 
 
 def pair_in(site: Site) -> HttpSession:
-    """The local way: `actl web pair` in a terminal, the code given to the login page."""
-    code = json.loads(site.actl("web", "pair", "--json").stdout)["code"]
+    """The local way: `orberad web pair` in a terminal, the code given to the login page."""
+    code = json.loads(site.orberad("web", "pair", "--json").stdout)["code"]
     session = site.browser()
     reply = session.post("/login/pair", {"code": code, "name": "test"})
     assert reply.status == 200, reply.body

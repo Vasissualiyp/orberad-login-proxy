@@ -1,4 +1,4 @@
-"""`actl login-proxy check|seen`: both only read."""
+"""`orberad login-proxy check|seen`: both only read."""
 
 from __future__ import annotations
 
@@ -7,26 +7,26 @@ import json
 import os
 from typing import Any, TextIO
 
-from agentctl_core.auth.exposure import ExposureError, parse_listen
-from agentctl_core.auth.identities import Identities
-from agentctl_core.kernel.store import JsonStore
+from orberad.auth.exposure import ExposureError, parse_listen
+from orberad.auth.identities import Identities
+from orberad.kernel.store import JsonStore
 
-from actl_login_proxy import config
-from actl_login_proxy.seen import Seen, add_command
+from orberad_login_proxy import config
+from orberad_login_proxy.seen import Seen, add_command
 
 EXAMPLE = '[plugins.login-proxy]\npreset = "authelia"'
 LISTENER = '[[web.listen]]\naddress = "unix:{}/run/proxy.sock"\ntrust = "proxy"'
 SKIPPED = ("warn", "not checked: fix the lines above first", "")
-# Before `actl web login try` an entry of this name brought the button up. It never signs in (a
+# Before `orberad web login try` an entry of this name brought the button up. It never signs in (a
 # header value holds no space), but core counts it as listed.
 HELPER = "first sign-in"
-ADD = "actl web login add identity login-proxy"
+ADD = "orberad web login add identity login-proxy"
 FIRST = (
     f"{ADD} YOUR-USER-AT-THE-PROXY\n"
     "If you do not know that name, run these; between them open the login page through the proxy\n"
     "and press the button:\n"
-    "actl web login try login-proxy\n"
-    "actl login-proxy seen"
+    "orberad web login try login-proxy\n"
+    "orberad login-proxy seen"
 )
 Result = tuple[str, str, str]  # status, detail, fix
 
@@ -35,7 +35,7 @@ def _listeners(booted: Any) -> tuple[list[Any], Result]:
     try:
         found = [parse_listen(e, own_uid=os.getuid()) for e in booted.config.get("web.listen", [])]
     except ExposureError:
-        why = "the listeners are not valid; run actl doctor --exposure"
+        why = "the listeners are not valid; run orberad doctor --exposure"
         return [], ("fail", why, "")
     proxies = [spec for spec in found if spec.trust == "proxy"]
     if not proxies:
@@ -69,11 +69,11 @@ def _machines(booted: Any) -> Result:
 def _identity(booted: Any) -> Result:
     listed = Identities(booted.paths).list()["items"]
     subjects = {i.get("subject") for i in listed if i.get("provider") == "login-proxy"}
-    remove = f"actl web login remove identity login-proxy '{HELPER}'"
+    remove = f"orberad web login remove identity login-proxy '{HELPER}'"
     if subjects == {HELPER}:
         why = "only a helper entry is listed, which is nobody: press the button it shows, see who"
         why += " it was, list yourself, and remove the helper last"
-        return "warn", why, f"actl login-proxy seen\n{remove}"
+        return "warn", why, f"orberad login-proxy seen\n{remove}"
     if HELPER in subjects:
         why = "a helper entry is listed that is nobody, yet counts as a sign-in method; remove it"
         return "warn", why, remove
