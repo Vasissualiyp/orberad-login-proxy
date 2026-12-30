@@ -1,5 +1,7 @@
 # orberad-login-proxy
 
+<img src="docs/orberad.svg" align="right" width="72" alt="The logo of Orberad">
+
 Sign in to the web page of [Orberad](https://github.com/Vasissualiyp/orberad) as the user that your reverse proxy names. If
 Authelia, Authentik, Caddy or oauth2-proxy already signs you in, you do not sign in a second time.
 
