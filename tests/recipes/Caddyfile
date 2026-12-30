@@ -1,0 +1,33 @@
+# recipe: basic_auth
+	route {
+		request_header -Remote-User
+		basic_auth {
+			alice {HASH}
+		}
+		reverse_proxy unix/{SOCKET} {
+			header_up Remote-User {http.auth.user.id}
+		}
+	}
+
+# recipe: authelia
+	route {
+		request_header -Remote-User
+		request_header -Remote-Email
+		forward_auth 127.0.0.1:{AUTH_PORT} {
+			uri /api/authz/forward-auth
+			copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
+		}
+		reverse_proxy unix/{SOCKET}
+	}
+
+# recipe: authentik
+	route {
+		request_header -X-Authentik-Uid
+		request_header -X-Authentik-Username
+		reverse_proxy /outpost.goauthentik.io/* 127.0.0.1:{AUTH_PORT}
+		forward_auth 127.0.0.1:{AUTH_PORT} {
+			uri /outpost.goauthentik.io/auth/caddy
+			copy_headers X-Authentik-Username X-Authentik-Uid
+		}
+		reverse_proxy unix/{SOCKET}
+	}

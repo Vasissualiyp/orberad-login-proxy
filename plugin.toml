@@ -1,0 +1,26 @@
+manifest = 1
+id = "login-proxy"
+name = "Proxy sign-in"
+version = "0.1.0"
+description = "Sign in as the user that a trusted reverse proxy names."
+license = "AGPL-3.0-or-later"
+
+[requires]
+core = ">=1.13,<2"
+
+[optional]
+
+[python]
+dependencies = []
+
+[system]
+commands = []
+services = [{ name = "a reverse proxy that signs people in (Authelia, Authentik, Caddy, oauth2-proxy)", reason = "it names the signed-in user in a header", optional = false }]
+
+[uses]
+network = []
+files = []
+programs = []
+
+[entry]
+python = "actl_login_proxy:contributor"
